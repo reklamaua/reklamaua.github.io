@@ -1,0 +1,43 @@
+name: Оновити сайт з таблиці
+on:
+  schedule:
+    - cron: '7,37 * * * *'   # двічі на годину
+  workflow_dispatch:          # кнопка "Run workflow"
+  push:
+    branches: [main]
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v6
+      - name: Не дати GitHub вимкнути розклад
+        run: |
+          if [ $(( $(date +%s) - $(git log -1 --format=%ct) )) -gt 3888000 ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit --allow-empty -m "Підтримка розкладу"
+            git push
+          fi
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: pip install openpyxl
+      - name: Скачати таблицю
+        run: curl -fsSL -o table.xlsx "https://docs.google.com/spreadsheets/d/1Vl8y3oYOFuSop7BdInk2ta24O47XCR4cngzICkI4WeA/export?format=xlsx"
+      - name: Зібрати сайт
+        run: python gen.py table.xlsx template.html https://rekla.pp.ua
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+      - id: deployment
+        uses: actions/deploy-pages@v4
