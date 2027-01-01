@@ -18,7 +18,7 @@ for r in ws.iter_rows(min_row=5):
     code=r[0].value; code=str(int(code)) if isinstance(code,float) else str(code).strip()
     link=lambda c: e(c.hyperlink.target) if c.hyperlink else ''
     # стовпець K (клієнти) навмисно не читається
-    marks=''.join({'X':'X','Х':'X','R':'R','N':'N'}.get(str(c.value or '').strip().upper(),'-') for c in r[13:41])
+    marks='--'+''.join({'X':'X','Х':'X','R':'R','N':'N'}.get(str(c.value or '').strip().upper(),'-') for c in r[13:39])
     pid=re.search(r'/d/([\w-]+)',link(r[6]))
     typ=re.sub(r'\s*-\s*',' - ',e(r[1].value)).replace('Сіті - лайт','Сіті-лайт')
     city=re.sub(r'обл(?!\.|а)','обл.',e(r[3].value))
